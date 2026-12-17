@@ -1,0 +1,8 @@
+{
+  "name": "unity-game-architecture",
+  "version": "1.0.0",
+  "description": "Layered Unity game architecture with domains, modes, game states and frame stages. Deploys the skeleton into a Unity project with a choice of ECS (LeoECS Proto, LeoECS Lite, Morpeh) and installs the Unity MCP bridge.",
+  "author": {
+    "name": "Osis-zhez"
+  }
+}

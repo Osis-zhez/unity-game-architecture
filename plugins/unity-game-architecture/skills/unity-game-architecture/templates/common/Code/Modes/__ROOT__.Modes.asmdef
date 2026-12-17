@@ -1,0 +1,23 @@
+{
+    "name": "__ROOT__.Modes",
+    "rootNamespace": "__ROOT__.Modes",
+    "references": [
+        "__ROOT__.Core",
+        "__ROOT__.Data",
+        "__ROOT__.Contracts",
+        "__ROOT__.Ecs",
+        "__ROOT__.Domains",
+        "Zenject",
+        "UniTask",
+        "__ECS_REFS__"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

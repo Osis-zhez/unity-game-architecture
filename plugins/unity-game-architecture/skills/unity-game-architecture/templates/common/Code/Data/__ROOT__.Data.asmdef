@@ -1,0 +1,16 @@
+{
+    "name": "__ROOT__.Data",
+    "rootNamespace": "__ROOT__.Data",
+    "references": [
+        "__ROOT__.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

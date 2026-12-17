@@ -1,0 +1,20 @@
+{
+    "name": "__ROOT__.Infrastructure",
+    "rootNamespace": "__ROOT__.Infrastructure",
+    "references": [
+        "__ROOT__.Core",
+        "__ROOT__.Data",
+        "__ROOT__.Contracts",
+        "Zenject",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

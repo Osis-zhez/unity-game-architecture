@@ -1,0 +1,24 @@
+{
+    "name": "__ROOT__.App",
+    "rootNamespace": "__ROOT__.App",
+    "references": [
+        "__ROOT__.Core",
+        "__ROOT__.Data",
+        "__ROOT__.Contracts",
+        "__ROOT__.Ecs",
+        "__ROOT__.Infrastructure",
+        "__ROOT__.Domains",
+        "__ROOT__.Commands",
+        "__ROOT__.Modes",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

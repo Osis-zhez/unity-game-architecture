@@ -1,0 +1,23 @@
+{
+    "name": "__ROOT__.Editor",
+    "rootNamespace": "__ROOT__.Editor",
+    "references": [
+        "__ROOT__.Core",
+        "__ROOT__.Data",
+        "__ROOT__.Domains",
+        "__ROOT__.Modes",
+        "__ROOT__.App",
+        "Zenject"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

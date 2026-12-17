@@ -1,0 +1,20 @@
+{
+    "name": "__ROOT__.Commands",
+    "rootNamespace": "__ROOT__.Commands",
+    "references": [
+        "__ROOT__.Core",
+        "__ROOT__.Contracts",
+        "__ROOT__.Ecs",
+        "__ROOT__.Domains",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

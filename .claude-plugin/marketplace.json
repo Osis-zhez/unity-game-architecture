@@ -1,0 +1,14 @@
+{
+  "name": "unity-game-architecture",
+  "owner": {
+    "name": "Osis-zhez"
+  },
+  "plugins": [
+    {
+      "name": "unity-game-architecture",
+      "description": "Layered Unity game architecture: assemblies by layer, Zenject bootstrap, game state machine, passive domains, modes as scenarios, cross-mode commands, frame stages. Deploys the skeleton into a Unity project with a choice of ECS and installs the Unity MCP bridge.",
+      "source": "./plugins/unity-game-architecture",
+      "category": "development"
+    }
+  ]
+}

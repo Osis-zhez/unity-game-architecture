@@ -1,0 +1,30 @@
+{
+    "name": "__ROOT__.Tests.EditMode",
+    "rootNamespace": "__ROOT__.Tests",
+    "references": [
+        "__ROOT__.Core",
+        "__ROOT__.Data",
+        "__ROOT__.Contracts",
+        "__ROOT__.Ecs",
+        "__ROOT__.Infrastructure",
+        "__ROOT__.Domains",
+        "Zenject",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
