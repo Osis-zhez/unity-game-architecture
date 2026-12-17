@@ -1,6 +1,6 @@
 ---
 name: unity-game-architecture
-description: "Deploys and extends a layered Unity game architecture: assemblies by layer with references only downward, Zenject bootstrap, a game state machine with Load/Loop state pairs and routing by id, passive domains, modes as scenarios built from domains, cross-mode commands, fixed frame stages for ECS systems, intent channels, View/Presenter UI and save participants. Before deploying it asks which ECS to use (LeoECS Proto, LeoECS Lite, Morpeh or another one) and installs the Unity MCP bridge (AI Game Developer by Ivan Murzak) so the agent can compile, run editor menu items, install packages and run tests itself. Use when the user wants to start a new Unity project on this architecture, to set up the skeleton, or to add a domain, a mode (screen), a game state, a command, an ECS event or a UI feature to a project built on it, e.g. «разверни архитектуру», «создай каркас проекта», «новый проект с доменами и режимами», «добавь домен», «добавь режим», «новое состояние игры», «добавь команду», «новое событие», even if they don't name this skill."
+description: "Deploys and extends a layered Unity game architecture: assemblies by layer with references only downward, Zenject bootstrap, a game state machine with Load/Loop state pairs and routing by id, passive domains, modes as scenarios built from domains, cross-mode commands, fixed frame stages for ECS systems, intent channels, View/Presenter UI and save participants. Before deploying it asks which ECS to use (LeoECS Proto, LeoECS Lite, Morpeh or another one), creates the Unity project if there is none yet, and installs the Unity MCP bridge (AI Game Developer by Ivan Murzak) so the agent can compile, run editor menu items, install packages and run tests itself. Works in Claude Code, Codex and other agents with file and terminal access. Use when the user wants to start a new Unity project on this architecture, to set up the skeleton, or to add a domain, a mode (screen), a game state, a command, an ECS event or a UI feature to a project built on it, e.g. «разверни архитектуру», «создай каркас проекта», «новый проект с доменами и режимами», «добавь домен», «добавь режим», «новое состояние игры», «добавь команду», «новое событие», even if they don't name this skill."
 ---
 
 # Каркас Unity-игры: слои, домены, режимы, состояния
@@ -21,37 +21,49 @@ description: "Deploys and extends a layered Unity game architecture: assemblies 
 
 ## Развернуть каркас
 
-1. **Проект.** Найди Unity-проект (`ProjectSettings/ProjectVersion.txt`). Нужна Unity 2022.3 или новее. Посмотри, есть ли уже `Assets/Code/`: чужие файлы не трогай.
-2. **Вопросы.** Задай одним вопросом (AskUserQuestion, если он есть):
+Скилл написан под Claude Code, но годится любому агенту с доступом к файлам и терминалу (Codex, Cursor, Gemini CLI). Нет названного инструмента — бери замену: вопрос пользователю — обычным сообщением, инструменты моста — из терминала через `unity-mcp-cli` (шаг 4).
+
+1. **Проект.** Найди Unity-проект в рабочей папке или по пути, который назвал пользователь (`ProjectSettings/ProjectVersion.txt`). Нужна Unity 2022.3 или новее. Посмотри, есть ли уже `Assets/Code/`: чужие файлы не трогай. Проекта нет — пустая папка или пользователь просит создать — создашь его на шаге 3.
+2. **Вопросы.** Задай все сразу, одним сообщением (в Claude Code — AskUserQuestion):
    - **ECS:** LeoECS Proto (каркас проверен на нём сборкой и прогоном) / LeoECS Lite / Morpeh / другой. Про Proto сразу скажи условие лицензии из `references/ecs-proto.md`.
    - **Корневое имя:** PascalCase, без точек. Предложи вариант из имени проекта.
    - **Мост к редактору:** поставить Unity MCP локально (рекомендуется) / в облачном режиме / без моста.
    - **Пакеты:** «ставь сам» или «пользователь поставит сам».
+   - **Только если проекта нет:** папка нового проекта и версия Unity из установленных. Установленные редакторы Unity Hub лежат в `C:\Program Files\Unity\Hub\Editor\<версия>\` (Windows) и `/Applications/Unity/Hub/Editor/<версия>/` (macOS).
    Что пользователь уже назвал, не переспрашивай.
-3. **Мост к редактору — Unity MCP.** Пакет «AI Game Developer» Ивана Мурзака (`com.ivanmurzak.unity.mcp`, Apache-2.0, `https://github.com/IvanMurzak/Unity-MCP`). Через него ты сам компилируешь, читаешь консоль, запускаешь пункты меню, ставишь пакеты и гоняешь тесты. Подробности — `references/unity-mcp.md`.
-   - Уже стоит? Ищи `com.ivanmurzak.unity.mcp` в `Packages/manifest.json` и сервер в `.mcp.json` проекта.
+3. **Новый проект** — только если его нет. С Node.js 22.14+:
+   ```
+   npm install -g unity-mcp-cli
+   unity-mcp-cli create-project "<путь к проекту>" --unity <версия>
+   ```
+   Без `--unity` берётся самая новая установленная версия. Без Node.js — сам редактор: `"<Unity>" -batchmode -quit -createProject "<путь к проекту>"`, где `<Unity>` — `…\Editor\<версия>\Editor\Unity.exe` на Windows или `…/Editor/<версия>/Unity.app/Contents/MacOS/Unity` на macOS. Unity не установлена — попроси пользователя поставить её через Unity Hub. `unity-mcp-cli install-unity <версия>` ставит редактор и сам Hub, но может попросить права администратора: только после «да».
+4. **Мост к редактору — Unity MCP.** Пакет «AI Game Developer» Ивана Мурзака (`com.ivanmurzak.unity.mcp`, Apache-2.0, `https://github.com/IvanMurzak/Unity-MCP`). Через него ты сам компилируешь, читаешь консоль, запускаешь пункты меню, ставишь пакеты и гоняешь тесты. Подробности — `references/unity-mcp.md`.
+   - Уже стоит? Ищи `com.ivanmurzak.unity.mcp` в `Packages/manifest.json` и настройку MCP своего агента (у Claude Code — `.mcp.json` проекта).
    - С Node.js 22.14+ — через CLI:
      ```
      npm install -g unity-mcp-cli
      unity-mcp-cli install-plugin "<путь к проекту>"
-     unity-mcp-cli setup-mcp claude-code "<путь к проекту>" --transport stdio
+     unity-mcp-cli setup-mcp <агент> "<путь к проекту>" --transport stdio
+     unity-mcp-cli open "<путь к проекту>"
+     unity-mcp-cli wait-for-ready "<путь к проекту>"
      ```
-     `--transport stdio` — локальный сервер без аккаунта. Без него — облако ai-game.dev, нужен вход (`unity-mcp-cli login`, браузер — делает пользователь).
-   - Без Node.js — через `Packages/manifest.json`: реестр OpenUPM и пакет (раздел «Без CLI» в `references/unity-mcp.md`). После импорта пользователь в Unity открывает **Window ▸ AI Game Dev**, ставит подключение **Custom** и жмёт **Configure** для Claude Code.
-   - Чтобы Claude Code увидел сервер, нужна новая сессия или переподключение через `/mcp`. Проверяй по факту: вызови `unity-tool-list`. Нет инструментов — Unity закрыт, не дорос импорт или занят порт.
+     `<агент>` — id твоего агента: `claude-code` для Claude Code, остальные — в `unity-mcp-cli setup-mcp --list`. `--transport stdio` — локальный сервер без аккаунта. Без него — облако ai-game.dev, нужен вход (`unity-mcp-cli login`, браузер — делает пользователь). `open` запускает редактор; если он уже открыт, этот шаг пропусти.
+   - Без Node.js — через `Packages/manifest.json`: реестр OpenUPM и пакет (раздел «Без CLI» в `references/unity-mcp.md`). Пользователь открывает проект, в Unity открывает **Window ▸ AI Game Dev**, ставит подключение **Custom** и жмёт **Configure** для своего агента.
+   - Новый MCP-сервер агент видит после переподключения: в Claude Code — `/mcp` или новая сессия, в других агентах — перезапуск. Не хочешь прерываться — вызывай те же инструменты из терминала: `unity-mcp-cli run-tool <имя> "<путь к проекту>" --input '<json>'`. Проверяй мост по факту: `unity-tool-list` в сессии или `unity-mcp-cli tools "<путь к проекту>"`. Нет инструментов — Unity закрыт, не дорос импорт или занят порт.
    - Если пользователь против или установка не удалась, работай без моста: проси открыть Unity и присылать ошибки консоли.
-4. **Пакеты.** Нужны Zenject (Extenject), UniTask, Newtonsoft Json (`com.unity.nuget.newtonsoft-json`), Test Framework (`com.unity.test-framework`, обычно уже стоит) и выбранный ECS. Строки установки — в разделе 2 `ARCHITECTURE.md` и в `references/ecs-<выбор>.md`. Перед записью сверь адреса со страницей проекта. Ставь только после «да»: инструментом моста `package-add` или правкой `manifest.json`. Extenject из Asset Store пользователь импортирует сам. После установки найди в проекте asmdef с именами `Zenject`, `UniTask` и именами из `ecs-refs.json`. Если имена другие, поправь `ecs-refs.json` перед раскладкой.
-5. **Раскладка.**
+5. **Пакеты.** Нужны Zenject (Extenject), UniTask, Newtonsoft Json (`com.unity.nuget.newtonsoft-json`), Test Framework (`com.unity.test-framework`, обычно уже стоит) и выбранный ECS. Строки установки — в разделе 2 `ARCHITECTURE.md` и в `references/ecs-<выбор>.md`. Перед записью сверь адреса со страницей проекта. Ставь только после «да»: инструментом моста `package-add` или правкой `manifest.json`. Extenject по умолчанию ставь из OpenUPM; если пользователь хочет версию из Asset Store, её импортирует он сам. После установки найди в проекте asmdef с именами `Zenject`, `UniTask` и именами из `ecs-refs.json`. Если имена другие, поправь `ecs-refs.json` перед раскладкой.
+6. **Раскладка.**
    ```
    pwsh -NoProfile -File "<папка скилла>/scripts/deploy.ps1" -Project "<путь к проекту>" -Root <Имя> -Ecs <proto|lite|morpeh>
    ```
    Сначала с `-DryRun`. Код 2 — файлы уже есть: покажи список пользователю, ничего не удаляй. Без PowerShell сделай то же сам: скопируй `templates/common/Code` и `templates/ecs/<выбор>/Code` в `Assets/Code`, замени `__ROOT__` на имя в путях и в тексте, в asmdef замени строку `"__ECS_REFS__"` на имена из `ecs-refs.json`.
    Для «другого» ECS разложи общий код и адаптер Proto как образец, затем перепиши семь файлов адаптера по разделу 7.6 `ARCHITECTURE.md`.
-6. **Компиляция.** С мостом: `csharp-exec` с `AssetDatabase.Refresh()`, дождись конца компиляции (`EditorApplication.isCompiling`), проверь `EditorUtility.scriptCompilationFailed` и прочитай ошибки консоли через `rql-query`. Без открытого редактора: `unity-mcp-cli compile "<путь к проекту>"`. Без моста попроси пользователя открыть Unity и прислать ошибки. Ошибки в файлах адаптера (Lite, Morpeh, другой): открой исходники пакета (`Library/PackageCache/<пакет>/` или `Assets/Plugins/`) и поправь только семь файлов адаптера, сохраняя их публичные имена. Остальной каркас от ECS не зависит. Если правил адаптер, допиши в `references/ecs-<выбор>.md`, на какой версии пакета он собрался.
-7. **Сцены.** Пункт меню `<Имя>/Setup/Create Scenes and Project Context`. С мостом: `csharp-exec` с `EditorApplication.ExecuteMenuItem("<Имя>/Setup/Create Scenes and Project Context")`, без моста его нажимает пользователь. Пункт создаёт `Resources/ProjectContext.prefab` с `BootstrapInstaller`, `Resources/GameConfig.asset`, сцены Boot, Menu и Game и кладёт их в Build Settings. Существующее он пропускает.
-8. **Тесты.** EditMode, сборка `<Имя>.Tests.EditMode`: `tests-run` через мост или `unity-mcp-cli test "<путь к проекту>" --mode EditMode`. Все должны пройти.
-9. **Проверка в игре — у пользователя.** Скажи, что смотреть: Play в сцене Boot → меню → «Play» → игра; «Earn» и «Spend» меняют баланс; «Spend» без денег пишет в консоль «Not enough funds»; «To menu» возвращает в меню; после перезапуска баланс сохранён.
-10. **Итог.** Что создано, какой ECS, стоит ли мост, что проверить, что дальше: заменить домен-пример своими, вью на `OnGUI` — своим UI с тем же контрактом.
+7. **Компиляция.** С мостом: `csharp-exec` с `AssetDatabase.Refresh()`, дождись конца компиляции (`EditorApplication.isCompiling`), проверь `EditorUtility.scriptCompilationFailed` и прочитай ошибки консоли через `rql-query`. Без открытого редактора: `unity-mcp-cli compile "<путь к проекту>"`. Без моста попроси пользователя открыть Unity и прислать ошибки. Ошибки в файлах адаптера (Lite, Morpeh, другой): открой исходники пакета (`Library/PackageCache/<пакет>/` или `Assets/Plugins/`) и поправь только семь файлов адаптера, сохраняя их публичные имена. Остальной каркас от ECS не зависит. Если правил адаптер, допиши в `references/ecs-<выбор>.md`, на какой версии пакета он собрался.
+8. **Сцены.** Пункт меню `<Имя>/Setup/Create Scenes and Project Context`. С мостом: `csharp-exec` с `EditorApplication.ExecuteMenuItem("<Имя>/Setup/Create Scenes and Project Context")`, без моста его нажимает пользователь. Пункт создаёт `Resources/ProjectContext.prefab` с `BootstrapInstaller`, `Resources/GameConfig.asset`, сцены Boot, Menu и Game и кладёт их в Build Settings. Существующее он пропускает.
+9. **Тесты.** EditMode, сборка `<Имя>.Tests.EditMode`: `tests-run` через мост или `unity-mcp-cli test "<путь к проекту>" --mode EditMode`. Все должны пройти.
+10. **Проверка в игре — у пользователя.** Скажи, что смотреть: Play в сцене Boot → меню → «Play» → игра; «Earn» и «Spend» меняют баланс; «Spend» без денег пишет в консоль «Not enough funds»; «To menu» возвращает в меню; после перезапуска баланс сохранён.
+11. **Канон в проекте.** Предложи положить `ARCHITECTURE.md` в проект (например, `Docs/ARCHITECTURE.md`) и строку со ссылкой на него в файл правил агента в корне (`AGENTS.md`, `CLAUDE.md`). Так канон увидят следующие сессии, другие агенты и люди, даже без скилла. Только после «да»; существующий файл правил дополняй, не перезаписывай.
+12. **Итог.** Что создано, какой ECS, стоит ли мост, что проверить, что дальше: заменить домен-пример своими, вью на `OnGUI` — своим UI с тем же контрактом.
 
 ## Расширить проект
 

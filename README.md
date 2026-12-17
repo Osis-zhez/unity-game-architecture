@@ -2,9 +2,11 @@
 
 > A layered Unity game skeleton (assemblies by layer, Zenject bootstrap, game state machine, passive domains, modes as scenarios, cross-mode commands, fixed ECS frame stages) shipped as a Claude Code skill. The agent deploys it into your Unity project with the ECS of your choice, installs the Unity MCP bridge and checks compilation and tests itself. Docs are in Russian.
 
-Каркас Unity-игры: слои-сборки, запуск на Zenject, машина состояний, пассивные домены, режимы-сценарии, общие команды, этапы кадра ECS. Поставляется как скилл Claude Code: ИИ разворачивает каркас в ваш Unity-проект, ставит мост к редактору (Unity MCP) и сам проверяет компиляцию и тесты. Жанр значения не имеет.
+Каркас Unity-игры: слои-сборки, запуск на Zenject, машина состояний, пассивные домены, режимы-сценарии, общие команды, этапы кадра ECS. Поставляется как скилл для ИИ-агента: Claude Code, Codex и других. ИИ создаёт Unity-проект, если его ещё нет, разворачивает каркас, ставит мост к редактору (Unity MCP) и сам проверяет компиляцию и тесты. Жанр значения не имеет.
 
 Канон каркаса — [ARCHITECTURE.md](plugins/unity-game-architecture/skills/unity-game-architecture/ARCHITECTURE.md): его стоит прочитать до начала работы.
+
+**ИИ-агенту, которому дали эту ссылку:** начни с [AGENTS.md](AGENTS.md).
 
 ## Что получится
 
@@ -27,22 +29,24 @@ Assets/Code/
 
 ## Что нужно
 
-- Unity 2022.3 или новее. Каркас собран и прогнан на Unity 6000.0.
-- [Claude Code](https://claude.com/claude-code).
+- Unity Hub и Unity 2022.3 или новее. Каркас собран и прогнан на Unity 6000.0.
+- ИИ-агент с доступом к файлам и терминалу: [Claude Code](https://claude.com/claude-code), Codex, Cursor, Gemini CLI или другой. Чат в браузере прочитает канон и ответит на вопросы, но разложить файлы в проект не сможет.
 - Git.
 - PowerShell 7 (`pwsh`) для скрипта раскладки. Без него ИИ разложит файлы сам.
-- Node.js 22.14+ — по желанию: с ним мост к редактору ставится одной командой.
+- Node.js 22.14+ — по желанию: с ним ИИ сам создаёт проект и ставит мост к редактору командами `unity-mcp-cli`.
 
 ## Установка скилла
 
-Через маркетплейс плагинов, в Claude Code:
+Ставить не обязательно: агенту с доступом к файлам хватит ссылки на этот репозиторий (шаг 2 в «Как разворачивать»). Установленный скилл агент находит сам и помнит каркас в следующих сессиях.
+
+**Claude Code** — через маркетплейс плагинов:
 
 ```
 /plugin marketplace add Osis-zhez/unity-game-architecture
 /plugin install unity-game-architecture@unity-game-architecture
 ```
 
-Или вручную: склонируйте репозиторий и скопируйте папку скилла в `~/.claude/skills/`.
+**Вручную** — склонируйте репозиторий и скопируйте папку скилла в папку скиллов агента: `~/.claude/skills/` у Claude Code, `~/.agents/skills/` у Codex. Codex видит скилл и в папке `.agents/skills/` внутри проекта.
 
 ```bash
 git clone https://github.com/Osis-zhez/unity-game-architecture.git
@@ -54,19 +58,25 @@ git clone https://github.com/Osis-zhez/unity-game-architecture.git
 Copy-Item -Recurse unity-game-architecture/plugins/unity-game-architecture/skills/unity-game-architecture "$HOME/.claude/skills/"
 ```
 
+Для Codex замените `~/.claude/skills/` на `~/.agents/skills/`.
+
 ## Как разворачивать
 
-1. **Создайте новый Unity-проект** в Unity Hub и откройте его один раз, чтобы Unity собрал `Library`.
-2. **Откройте Claude Code в папке проекта** и напишите: «разверни архитектуру».
+1. **Подготовьте папку.** Создайте Unity-проект в Unity Hub или просто пустую папку: тогда проект создаст ИИ командой `unity-mcp-cli create-project` из установленной у вас Unity.
+2. **Откройте ИИ-агента в этой папке** и напишите:
+   - скилл установлен — «разверни архитектуру»;
+   - скилл не установлен — «Разверни архитектуру по https://github.com/Osis-zhez/unity-game-architecture». Агент скачает репозиторий во временную папку и пойдёт по [AGENTS.md](AGENTS.md).
 3. **Ответьте на вопросы ИИ:**
    - какой ECS ставить (таблица ниже);
    - корневое имя: им станут пространство имён и префикс сборок, например `MyGame`;
    - ставить ли мост к редактору Unity MCP: локально (рекомендуется), через облако или без него;
-   - ставит ли пакеты ИИ или вы сами.
-4. **ИИ ставит мост к редактору** — Unity MCP «AI Game Developer» ([IvanMurzak/Unity-MCP](https://github.com/IvanMurzak/Unity-MCP)). С ним ИИ сам обновляет ассеты, читает консоль, нажимает пункты меню, ставит пакеты и запускает тесты. С Node.js это команды `unity-mcp-cli install-plugin` и `unity-mcp-cli setup-mcp claude-code … --transport stdio`. Без Node.js ИИ дописывает реестр OpenUPM и пакет в `Packages/manifest.json`, а вы в Unity открываете **Window ▸ AI Game Dev**, выбираете **Custom** и жмёте **Configure**. После этого перезапустите Claude Code или переподключите сервер через `/mcp`.
-5. **ИИ ставит пакеты:** Zenject (Extenject), UniTask, Newtonsoft Json и выбранный ECS. Extenject из Asset Store импортируете вы.
+   - ставит ли пакеты ИИ или вы сами;
+   - если проекта ещё нет — какую версию Unity взять.
+4. **ИИ ставит мост к редактору** — Unity MCP «AI Game Developer» ([IvanMurzak/Unity-MCP](https://github.com/IvanMurzak/Unity-MCP)). С ним ИИ сам обновляет ассеты, читает консоль, нажимает пункты меню, ставит пакеты и запускает тесты. С Node.js это команды `unity-mcp-cli install-plugin`, `unity-mcp-cli setup-mcp <агент> … --transport stdio` и `unity-mcp-cli open`, который открывает редактор. Без Node.js ИИ дописывает реестр OpenUPM и пакет в `Packages/manifest.json`, а вы открываете проект, в Unity выбираете **Window ▸ AI Game Dev ▸ Custom** и жмёте **Configure**. Новый сервер агент видит после переподключения: в Claude Code — `/mcp`, в других агентах — перезапуск. Ждать не обязательно: до переподключения ИИ зовёт те же инструменты из терминала через `unity-mcp-cli`.
+5. **ИИ ставит пакеты:** Zenject (Extenject), UniTask, Newtonsoft Json и выбранный ECS. Extenject ИИ берёт из OpenUPM; если хотите версию из Asset Store, импортируете её сами.
 6. **ИИ раскладывает каркас** в `Assets/Code`, компилирует, создаёт сцены и ProjectContext пунктом меню `<Имя>/Setup/Create Scenes and Project Context` и запускает EditMode-тесты.
 7. **Вы проверяете игру глазами:** Play в сцене Boot, сценарий — в разделе «Что получится».
+8. **Канон в проекте.** ИИ предложит положить `ARCHITECTURE.md` в проект и ссылку на него в файл правил агента (`AGENTS.md`, `CLAUDE.md`). Тогда любой агент, открытый в проекте, будет знать каркас и без скилла.
 
 Правила разворачивания:
 
@@ -103,6 +113,7 @@ pwsh -File plugins/unity-game-architecture/skills/unity-game-architecture/script
 
 | Путь | Что |
 |---|---|
+| `AGENTS.md` | вход для любого ИИ-агента, которому дали ссылку на репозиторий |
 | `.claude-plugin/marketplace.json` | маркетплейс для `/plugin marketplace add` |
 | `plugins/unity-game-architecture/skills/unity-game-architecture/` | скилл: `SKILL.md`, `ARCHITECTURE.md`, `templates/`, `references/`, `scripts/` |
 | `tools/verify.ps1` | собирает шаблоны компилятором, каждую сборку со ссылками из её asmdef |
